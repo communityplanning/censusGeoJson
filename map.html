@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Census Block Groups Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <style>
+    #map { width: 100%; height: 100vh; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    // 1. Initialize the map
+    const map = L.map('map').setView([39.63, -79.95], 11); // Monongalia County WV approx center
+
+    // 2. Add base map
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // 3. Fetch your GeoJSON from GitHub
+    fetch("https://raw.githubusercontent.com/communityplanning/censusGeoJson/main/MonCountyBG.geojson")
+      .then(res => res.json())
+      .then(data => {
+        console.log("GeoJSON loaded:", data);
+
+        // 4. Add the polygons
+        L.geoJSON(data, {
+          style: {
+            color: "blue",
+            weight: 1,
+            fillOpacity: 0.2
+          },
+          onEachFeature: (feature, layer) => {
+            if (feature.properties) {
+              layer.bindPopup("Block Group: " + feature.properties.GEOID);
+            }
+          }
+        }).addTo(map);
+      })
+      .catch(err => console.error("Error loading GeoJSON:", err));
+  </script>
+</body>
+</html>
